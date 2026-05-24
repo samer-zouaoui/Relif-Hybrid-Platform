@@ -45,7 +45,7 @@ Si tu souhaites améliorer la plateforme, n’hésite pas à forker le dépôt, 
 ## Auteurs
 
 - Samer Zouaoui  
-- [Ajouter d'autres contributeurs ici]
+
 
 ## Licence
 
