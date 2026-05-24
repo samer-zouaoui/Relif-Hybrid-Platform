@@ -1,0 +1,25 @@
+{{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+<div class="mb-3">
+    {{ form_label(form.type, null, {'label_attr': {'class': 'form-label'}}) }}
+    {{ form_widget(form.type, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.type) }}
+</div>
+<div class="mb-3">
+    {{ form_label(form.url, null, {'label_attr': {'class': 'form-label'}}) }}
+    {{ form_widget(form.url, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.url) }}
+</div>
+<div class="mb-3">
+    {{ form_label(form.description, null, {'label_attr': {'class': 'form-label'}}) }}
+    {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.description) }}
+</div>
+<div class="mb-3">
+    {{ form_label(form.pdf, null, {'label_attr': {'class': 'form-label'}}) }}
+    {{ form_widget(form.pdf, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.pdf) }}
+</div>
+<button type="submit" class="btn btn-primary btn-lg w-100 mt-3" style="font-weight:600;letter-spacing:1px;">
+    {{ button_label|default('Save') }} <i class="fas fa-save ms-2"></i>
+</button>
+{{ form_end(form) }}

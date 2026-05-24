@@ -1,0 +1,45 @@
+{% extends 'backoff.html.twig' %}
+
+{% block title %}New Resource{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Create new Resource</h3>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    <div class="mb-3">
+                        {{ form_label(form.type, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.type, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.type) }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.url, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.url, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.url) }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.description, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.pdf, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.pdf, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.pdf) }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save</button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ path('app_resource_back_index') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i> Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

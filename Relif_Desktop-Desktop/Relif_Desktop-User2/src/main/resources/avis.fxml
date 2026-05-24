@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.collections.FXCollections?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+
+<GridPane fx:controller="Controllers.AvisController" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" alignment="center" hgap="10" vgap="10" stylesheets="@stylesC.css">
+
+    <!-- Formulaire pour ajouter un avis -->
+    <Label text="Ajouter un Avis" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+    <TextField fx:id="commentaireField" promptText="Votre commentaire" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+    <ChoiceBox fx:id="noteChoiceBox" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+    <Button text="Ajouter" onAction="#ajouterAvis" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+    <Button text="Générer PDF" onAction="#generatePDF" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+
+    <!-- Champ pour sélectionner l'ID de l'avis à modifier ou supprimer -->
+    <Label text="ID de l'avis" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+    <TextField fx:id="idAvisField" promptText="ID de l'avis" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+    <!-- Boutons pour modifier et supprimer un avis -->
+    <Button text="Modifier" onAction="#modifierAvis" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+    <Button text="Supprimer" onAction="#supprimerAvis" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
+
+    <!-- TableView pour afficher les avis -->
+    <TableView fx:id="tableAvis" GridPane.columnIndex="1" GridPane.rowIndex="6">
+        <columns>
+            <TableColumn text="ID Avis" fx:id="colIdAvis"/>
+            <TableColumn text="Utilisateur ID" fx:id="colUtilisateurId"/>
+            <TableColumn text="Événement ID" fx:id="colEventId"/>
+            <TableColumn text="Note" fx:id="colNote"/>
+            <TableColumn text="Commentaire" fx:id="colCommentaire"/>
+            <TableColumn text="Date" fx:id="colDate"/>
+        </columns>
+    </TableView>
+
+    <!-- BarChart pour visualiser les notes -->
+    <BarChart fx:id="noteChart" title="Répartition des notes" legendVisible="false" animated="false" GridPane.columnIndex="1" GridPane.rowIndex="7">
+        <xAxis>
+            <CategoryAxis label="Notes" />
+        </xAxis>
+        <yAxis>
+            <NumberAxis label="Nombre d'avis" />
+        </yAxis>
+    </BarChart>
+</GridPane>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Button?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml" fx:controller="Controllers.EnterCodeController" stylesheets="@stylesC.css" >
+    <children>
+        <Label text="Vérification du code" layoutX="100" layoutY="50" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+        <Label text="Code de vérification :" layoutX="100" layoutY="100"/>
+        <TextField fx:id="codeField" layoutX="250" layoutY="100" promptText="Entrez le code reçu"/>
+
+        <Button text="Vérifier" fx:id="verifyButton" onAction="#verifyCode" layoutX="250" layoutY="150"/>
+
+        <Label fx:id="messageLabel" layoutX="250" layoutY="200" style="-fx-text-fill: red;"/>
+    </children>
+</AnchorPane>

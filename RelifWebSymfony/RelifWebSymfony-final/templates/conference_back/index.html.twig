@@ -1,0 +1,801 @@
+{% extends 'backoff.html.twig' %}
+
+{% block title %}Conference Dashboard{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/dist/tippy.css"/>
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light grey background */
+            font-family: 'Roboto', sans-serif; /* Example clean font */
+        }
+        /* --- Calendar Modal & General --- */
+        #calendarModal .modal-dialog {
+            max-width: 90%;
+        }
+        #calendarModal .modal-content {
+            /* Nature theme gradient background */
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); /* Light green gradient */
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        #calendarModal .modal-header {
+            background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%); /* Medium green gradient */
+            color: #ffffff; /* White text */
+            border-top-left-radius: 15px; /* Match content border */
+            border-top-right-radius: 15px;
+            border-bottom: none; /* Remove default border */
+        }
+        #calendarModal .modal-header .btn-close {
+            filter: brightness(0) invert(1); /* Make close button white */
+        }
+        #calendarModal .modal-title {
+            font-weight: bold;
+        }
+        #calendarModal .modal-body {
+            padding: 2rem; /* More padding */
+            background-color: transparent; /* Let modal content gradient show */
+        }
+        #calendarModal .modal-footer {
+            border-top: none; /* Remove default border */
+            background-color: rgba(255, 255, 255, 0.5); /* Slightly transparent white */
+            border-bottom-left-radius: 15px; /* Match content border */
+            border-bottom-right-radius: 15px;
+        }
+        .fc { /* FullCalendar container */
+            background-color: #ffffff; /* White background for calendar itself */
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .fc .fc-toolbar.fc-header-toolbar {
+            margin-bottom: 1.5em;
+            background: linear-gradient(to right, #a5d6a7, #81c784); /* Lighter green gradient for toolbar */
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .fc .fc-toolbar-title {
+            color: #1b5e20; /* Dark green */
+            font-size: 1.6em; /* Slightly larger title */
+        }
+        .fc .fc-button { /* Style FC buttons */
+            background: linear-gradient(to bottom, #4caf50, #388e3c); /* Green gradient for buttons */
+            border: 1px solid #2e7d32;
+            color: #ffffff;
+            text-transform: capitalize;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            padding: 0.5em 1em;
+        }
+        .fc .fc-button:hover {
+            background: linear-gradient(to bottom, #66bb6a, #4caf50); /* Lighter green on hover */
+            border-color: #388e3c;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        .fc .fc-button-primary:not(:disabled).fc-button-active,
+        .fc .fc-button-primary:not(:disabled):active {
+            background: linear-gradient(to bottom, #388e3c, #2e7d32); /* Darker green when active */
+            border-color: #1b5e20;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .fc-event {
+            border: none; /* Remove default border */
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 0.85em;
+            cursor: pointer;
+            background: linear-gradient(135deg, #29b6f6 0%, #0288d1 100%); /* Blue gradient for events */
+            color: #ffffff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .fc-event:hover {
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%); /* Lighter blue on hover */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        .fc-event-past {
+            background: linear-gradient(135deg, #bdbdbd 0%, #9e9e9e 100%); /* Grey gradient for past events */
+            opacity: 0.8;
+        }
+        .fc-daygrid-event { /* Day view events */
+            margin-top: 3px;
+        }
+        .fc-day-header { /* Day headers (Mon, Tue, etc.) */
+            background-color: #e8f5e9; /* Very light green */
+            padding: 8px 0;
+            font-weight: 600;
+            color: #388e3c; /* Darker green text */
+        }
+        .fc-daygrid-day { /* Individual day cells */
+            border-color: #c8e6c9; /* Light green borders */
+        }
+        .fc-daygrid-day:hover {
+            background-color: #e8f5e9; /* Subtle hover effect */
+        }
+        .fc-day-today { /* Highlight today's date */
+            background-color: #fff9c4 !important; /* Light yellow background */
+            font-weight: bold;
+        }
+        .event-badge {
+            display: inline-block;
+            padding: 0.2em 0.4em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+            margin-right: 5px;
+        }
+        .tippy-box[data-theme~='light-border'] { /* Tippy theme */
+            font-size: 0.9rem;
+        }
+        .btn-float-add {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1050; /* Above modals */
+        }
+        .filter-section {
+            background-color: #fff;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
+        }
+        .offcanvas-body { padding-top: 0; }
+        .nature-table thead th {
+            background: linear-gradient(90deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+        }
+        .nature-table tbody tr:nth-child(odd) {
+            background: #f8f9fa;
+        }
+        .nature-table tbody tr:nth-child(even) {
+            background: #e0f2f1;
+        }
+        .nature-table td.pistach {
+            background: #b2dfdb;
+            color: #33691e;
+            font-weight: 600;
+        }
+        .nature-table td.gray {
+            background: #ececec;
+            color: #424242;
+        }
+        .nature-table td.white {
+            background: #fff;
+        }
+        .text-danger {
+            color: #dc3545;
+            font-size: 0.95em;
+            margin-top: 2px;
+        }
+        #weatherInfo {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.7); /* Semi-transparent white */
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #333;
+        }
+        #weatherInfo strong {
+            color: #43a047; /* Green for emphasis */
+        }
+        @media print {
+            #calendarModal .modal-content,
+            #calendarModal .modal-header,
+            .fc .fc-toolbar.fc-header-toolbar,
+            .fc .fc-button,
+            .fc-event {
+                /* Reset gradients for printing */
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                border: 1px solid #ccc !important; /* Add simple borders for print */
+            }
+            .fc-event {
+                border: 1px solid #999 !important;
+                padding: 2px 4px;
+            }
+            #calendarModal .modal-header {
+                border-bottom: 1px solid #ccc !important;
+            }
+            #calendarModal .modal-header .btn-close { filter: none !important; }
+            #calendarModal .modal-title, .fc .fc-toolbar-title { color: #000000 !important; }
+        }
+        /* Statistics Button Style */
+        .btn-stats {
+            background: linear-gradient(to right, #ff7b25, #ff5722);
+            color: white;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(255, 123, 37, 0.3);
+            margin-left: 10px;
+        }
+        
+        .btn-stats:hover {
+            background: linear-gradient(to right, #ff5722, #e64a19);
+            color: white;
+            box-shadow: 0 6px 15px rgba(255, 123, 37, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        #statisticsModal .modal-header {
+            background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+            color: #ffffff;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            border-bottom: none;
+        }
+        
+        #statisticsModal .modal-content {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .main-panel {
+            margin-top: 70px; /* Add space below the navbar */
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container-fluid mt-3" style="padding-top: 80px;">
+        {# Top Filters Section #}
+        <div class="filter-section">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="filterTopic" class="form-label form-label-sm">Topic</label>
+                    <input type="text" id="filterTopic" class="form-control form-control-sm" placeholder="Search topic...">
+                </div>
+                <div class="col-md-3">
+                    <label for="filterSpeaker" class="form-label form-label-sm">Speaker</label>
+                    <input type="text" id="filterSpeaker" class="form-control form-control-sm" placeholder="Search speaker...">
+                </div>
+                <div class="col-md-3">
+                    <label for="filterLocation" class="form-label form-label-sm">Location</label>
+                    <input type="text" id="filterLocation" class="form-control form-control-sm" placeholder="Search location...">
+                </div>
+                <div class="col-md-1">
+                     <button id="applyFiltersBtn" class="btn btn-secondary btn-sm w-100">Filter</button>
+                </div>
+                <div class="col-md-1">
+                     <button id="resetFiltersBtn" class="btn btn-outline-secondary btn-sm w-100">Reset</button>
+                </div>
+                 <div class="col-md-1 text-end">
+                     <button class="btn btn-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasFilters" aria-controls="offcanvasFilters">
+                         <i class="bi bi-funnel"></i> Types
+                     </button>
+                 </div>
+            </div>
+        </div>
+
+        {# Main Content Area (Could be your existing table or just the calendar button) #}
+        <div class="text-center mb-3">
+             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#calendarModal">
+                <i class="bi bi-calendar-event"></i> View Calendar
+            </button>
+             <button id="printCalendarBtn" class="btn btn-outline-secondary ms-2"><i class="bi bi-printer"></i> Print</button>
+        </div>
+
+        {# Your existing conference table can go here if needed #}
+        <table class="table nature-table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th class="pistach">Titre</th>
+                    <th>Date_conference</th>
+                    <th>Presenteur</th>
+                    <th class="gray">Lieu</th>
+                    <th>Nb_place</th>
+                    <th class="pistach">Prix</th>
+                    <th class="gray">Theme</th>
+                    <th>Status</th>
+                    <th class="white">Resource</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for conference in pagination.items %}
+                <tr>
+                    <td>{{ conference.id }}</td>
+                    <td class="pistach">{{ conference.titre }}</td>
+                    <td>{{ conference.dateConference ? conference.dateConference|date('Y-m-d') : '' }}</td>
+                    <td>{{ conference.presenteur }}</td>
+                    <td class="gray">{{ conference.lieu }}</td>
+                    <td>{{ conference.nbPlace }}</td>
+                    <td class="pistach">{{ conference.prix }}</td>
+                    <td class="gray">{{ conference.theme }}</td>
+                    <td>{{ conference.status }}</td>
+                    <td class="white">{{ conference.resource }}</td>
+                    <td>
+                        <a href="{{ path('app_conference_back_show', {'id': conference.id}) }}" class="btn btn-info btn-sm">show</a>
+                        <a href="{{ path('app_conference_back_edit', {'id': conference.id}) }}" class="btn btn-warning btn-sm">edit</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="11">no records found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+
+        <div class="d-flex mt-3">
+            <a href="{{ path('app_conference_back_new') }}" class="btn btn-success">Create new</a>
+            
+            {# STATISTICS BUTTON - Added next to "Create new" #}
+            <button type="button" class="btn btn-stats" data-bs-toggle="modal" data-bs-target="#statisticsModal">
+                <i class="bi bi-bar-chart-fill me-2"></i> Conference Statistics
+            </button>
+        </div>
+
+        {# Weather card - keep if needed #}
+        <div class="card mt-4 mb-4 p-3">
+            <h5>Vérifier la météo pour une conférence</h5>
+            <div class="row">
+                <div class="col">
+                    <input type="text" id="weather_location" class="form-control" placeholder="Ville">
+                </div>
+                <div class="col">
+                    <input type="date" id="weather_date" class="form-control">
+                </div>
+                <div class="col">
+                    <button type="button" class="btn btn-info" onclick="fetchWeather()">Vérifier la météo</button>
+                </div>
+            </div>
+            <div id="weather_result" class="mt-3"></div>
+        </div>
+
+        {# Add the container for the jsVectorMap #}
+        {# Remove the container for the jsVectorMap and its parent card #}
+
+        {# Add a row for the Daily Sales Chart and potentially the Calendar #}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Daily Sales Chart</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="dailySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                {# Potential location for the calendar div, e.g., <div id="calendar"></div> #}
+            </div>
+        </div>
+    </div>
+
+    {# Floating Add Button #}
+    <button type="button" class="btn btn-success btn-float-add rounded-circle p-3 shadow" data-bs-toggle="modal" data-bs-target="#conferenceFormModal" title="Add New Conference">
+        <i class="bi bi-plus-lg fs-4"></i>
+    </button>
+
+    {# Calendar Modal #}
+    <div class="modal fade" id="calendarModal" tabindex="-1" aria-labelledby="calendarModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="calendarModalLabel">Conference Calendar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="calendar"></div>
+                    <div id="calendarFallback" class="alert alert-warning mt-3 d-none">No events found for the selected filters.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Conference Add/Edit Form Modal #}
+    <div class="modal fade" id="conferenceFormModal" tabindex="-1" aria-labelledby="conferenceFormModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="conferenceFormModalLabel">Add/Edit Conference</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {# Load your Symfony form here, potentially via AJAX or embed directly #}
+                    <p>Conference form will go here...</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Save Conference</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Conference Detail Modal (Replaces old #eventModal) #}
+    <div class="modal fade" id="conferenceDetailModal" tabindex="-1" aria-labelledby="conferenceDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="conferenceDetailModalLabel">Conference Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="conferenceDetailBody">
+                    {# Details will be loaded here by JS #}
+                    Loading...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Offcanvas Filter Panel #}
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasFilters" aria-labelledby="offcanvasFiltersLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasFiltersLabel">Filter by Type</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="list-group list-group-flush">
+                <label class="list-group-item">
+                    <input class="form-check-input me-1 filter-type" type="checkbox" value="workshop" checked>
+                    Workshop
+                </label>
+                <label class="list-group-item">
+                    <input class="form-check-input me-1 filter-type" type="checkbox" value="talk" checked>
+                    Talk
+                </label>
+                <label class="list-group-item">
+                    <input class="form-check-input me-1 filter-type" type="checkbox" value="keynote" checked>
+                    Keynote
+                </label>
+                <label class="list-group-item">
+                    <input class="form-check-input me-1 filter-type" type="checkbox" value="general" checked>
+                    General
+                </label>
+            </div>
+            <button id="applyTypeFiltersBtn" class="btn btn-primary btn-sm mt-3 w-100">Apply Type Filters</button>
+        </div>
+    </div>
+    
+    {# STATISTICS MODAL #}
+    <div class="modal fade" id="statisticsModal" tabindex="-1" aria-labelledby="statisticsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="statisticsModalLabel">
+                        <i class="bi bi-graph-up me-2"></i> Conference Analytics Dashboard
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="statsLoading" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading statistics...</p>
+                    </div>
+                    <div id="statsContent" style="display: none;">
+                        <ul class="nav nav-tabs nav-fill" id="statsTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">Overview</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="participation-tab" data-bs-toggle="tab" data-bs-target="#participation" type="button" role="tab">Participation</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="themes-tab" data-bs-toggle="tab" data-bs-target="#themes" type="button" role="tab">Themes</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="revenue-tab" data-bs-toggle="tab" data-bs-target="#revenue" type="button" role="tab">Revenue</button>
+                            </li>
+                        </ul>
+                        <div class="tab-content p-4" id="statsTabContent">
+                            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card shadow-sm h-100">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Monthly Conferences</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div id="monthlySummaryChart" height="220"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card shadow-sm h-100">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Status Distribution</h5>
+                                            </div>
+                                            <div class="card-body d-flex justify-content-center align-items-center">
+                                                <canvas id="statusPieChart" width="220" height="220"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Key Metrics</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row" id="keyMetricsRow">
+                                                    <div class="col-md-3 text-center mb-3">
+                                                        <div class="p-3 rounded bg-light">
+                                                            <h3 id="totalConferences" class="text-primary mb-1">-</h3>
+                                                            <div class="text-muted">Total Conferences</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 text-center mb-3">
+                                                        <div class="p-3 rounded bg-light">
+                                                            <h3 id="totalRevenue" class="text-success mb-1">-</h3>
+                                                            <div class="text-muted">Total Revenue</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 text-center mb-3">
+                                                        <div class="p-3 rounded bg-light">
+                                                            <h3 id="averagePrice" class="text-warning mb-1">-</h3>
+                                                            <div class="text-muted">Average Price</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 text-center mb-3">
+                                                        <div class="p-3 rounded bg-light">
+                                                            <h3 id="totalCapacity" class="text-info mb-1">-</h3>
+                                                            <div class="text-muted">Total Capacity</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="participation" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Participation Rate</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="participationRateChart" height="250"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Events per Bi-monthly Period</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="biMonthlyEventsChart" height="250"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Attendance Trends</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="attendanceTrendChart" height="200"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="themes" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Conferences by Theme</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="themesBarChart" height="300"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Theme Distribution</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="themesPieChart" height="300"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="revenue" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Monthly Revenue</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="revenueChart" height="250"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card shadow-sm">
+                                            <div class="card-header bg-white">
+                                                <h5 class="mb-0">Revenue by Theme</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="revenueByThemeChart" height="250"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="downloadStats">
+                        <i class="bi bi-download me-2"></i> Download Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'conference/back/statistics_modal.html.twig' %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.30.1/moment.min.js"></script>
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Modal accessibility fix: ensure only one modal is open at a time
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            modal.addEventListener('show.bs.modal', function () {
+                modals.forEach(m => {
+                    if (m !== modal && m.classList.contains('show')) {
+                        bootstrap.Modal.getInstance(m).hide();
+                    }
+                });
+            });
+        });
+        // Focus only after modal is shown
+        document.getElementById('calendarModal').addEventListener('shown.bs.modal', function () {
+            document.getElementById('calendar').focus && document.getElementById('calendar').focus();
+        });
+        document.getElementById('statisticsModal').addEventListener('shown.bs.modal', function () {
+            document.querySelector('#statisticsModal .btn-close').focus();
+        });
+        // Initialize calendar
+        const calendarEl = document.getElementById('calendar');
+        if (calendarEl) {
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: '{{ path("app_conference_back_events") }}',
+                eventClick: function(info) {
+                    // Show event details in modal
+                    const modal = new bootstrap.Modal(document.getElementById('conferenceDetailModal'));
+                    document.getElementById('conferenceDetailBody').innerHTML = `
+                        <h5>${info.event.title}</h5>
+                        <p><strong>Date:</strong> ${info.event.start.toLocaleDateString()}</p>
+                        <p><strong>Location:</strong> ${info.event.extendedProps.location || 'N/A'}</p>
+                        <p><strong>Presenter:</strong> ${info.event.extendedProps.presenter || 'N/A'}</p>
+                    `;
+                    modal.show();
+                }
+            });
+            calendar.render();
+        }
+
+        // Initialize statistics modal
+        const statsModal = new bootstrap.Modal(document.getElementById('statisticsModal'));
+        
+        // Load statistics when modal is shown
+        document.getElementById('statisticsModal').addEventListener('show.bs.modal', function() {
+            const loadingDiv = document.getElementById('statsLoading');
+            const contentDiv = document.getElementById('statsContent');
+            
+            loadingDiv.style.display = 'block';
+            contentDiv.style.display = 'none';
+            
+            fetch('{{ path("app_conference_stats_data") }}')
+                .then(response => response.json())
+                .then(data => {
+                    loadingDiv.style.display = 'none';
+                    contentDiv.style.display = 'block';
+                    
+                    // Update statistics content
+                    renderOverviewCharts(data);
+                })
+                .catch(error => {
+                    console.error('Error loading statistics:', error);
+                    loadingDiv.innerHTML = '<div class="alert alert-danger">Error loading statistics</div>';
+                });
+        });
+    });
+
+    // Chart rendering functions
+    function renderOverviewCharts(data) {
+        // Update key metrics
+        document.getElementById('totalConferences').textContent = data.overview.totalConferences;
+        document.getElementById('totalRevenue').textContent = data.overview.totalRevenue.toLocaleString() + ' TND';
+        document.getElementById('averagePrice').textContent = data.overview.averagePrice.toFixed(2) + ' TND';
+        document.getElementById('totalCapacity').textContent = data.overview.totalCapacity.toLocaleString();
+        
+        // Monthly summary chart
+        const monthlySummaryCtx = document.getElementById('monthlySummaryChart');
+        if (monthlySummaryCtx && !monthlySummaryCtx.chart) {
+            monthlySummaryCtx.chart = new Chart(monthlySummaryCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.monthly.labels,
+                    datasets: [{
+                        label: 'Conferences',
+                        data: data.monthly.conferences,
+                        backgroundColor: 'rgba(67, 160, 71, 0.7)',
+                        borderColor: '#43a047',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+        
+        // Status pie chart
+        const statusPieCtx = document.getElementById('statusPieChart');
+        if (statusPieCtx && !statusPieCtx.chart) {
+            statusPieCtx.chart = new Chart(statusPieCtx, {
+                type: 'pie',
+                data: {
+                    labels: data.status.labels,
+                    datasets: [{
+                        data: data.status.counts,
+                        backgroundColor: ['#66bb6a', '#ffc107', '#bdbdbd'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    }
+    </script>
+{% endblock %}

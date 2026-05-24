@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml" fx:controller="Controllers.HomePage" stylesheets="@stylesC.css" >
+   <children>
+      <Button text="Ajouter un utilisateur" fx:id="ajouterUserButton" onAction="#ajouterUser" layoutX="100" layoutY="100"/>
+      <Button text="Afficher les utilisateurs" fx:id="afficherUserButton" onAction="#afficherUser" layoutX="100" layoutY="150"/>
+      <!-- Nouveau bouton pour afficher les profils utilisateur -->
+      <Button text="Afficher les profils utilisateur" fx:id="afficherUserProfilButton" onAction="#afficherUserProfil" layoutX="100" layoutY="200"/>
+      <Button text="Afficher les avis" fx:id="afficherAvisButton" onAction="#afficherAvis" layoutX="100" layoutY="250"/>
+      <Label fx:id="userLabel" layoutX="20" layoutY="20" text="Bienvenue !" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+   </children>
+</AnchorPane>

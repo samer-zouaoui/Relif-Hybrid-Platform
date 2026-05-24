@@ -1,0 +1,90 @@
+/* 🌊 Arrière-plan principal */
+.root {
+    -fx-background-color: #E0F7FA; /* Bleu clair océan */
+}
+
+/* 🔹 Titres */
+.label {
+    -fx-text-fill: #00796B; /* Vert mer profond */
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* 🎨 Champs de saisie */
+.text-field, .combo-box, .date-picker, .text-area {
+    -fx-background-color: white;
+    -fx-border-color: #004D40;
+    -fx-border-width: 1px;
+    -fx-padding: 5px;
+    -fx-border-radius: 5px;
+}
+
+/* 🟩 Champs focus */
+.text-field:focused, .combo-box:focused, .date-picker:focused, .text-area:focused {
+    -fx-border-color: #009688;
+    -fx-border-width: 2px;
+}
+
+/* 🎭 Boutons généraux */
+.button {
+    -fx-background-color: linear-gradient(to bottom, #009688, #004D40);
+    -fx-text-fill: white;
+    -fx-padding: 8px 16px;
+    -fx-font-size: 14px;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+    -fx-border-color: #004D40;
+}
+
+/* 🎯 Effet hover sur les boutons */
+.button:hover {
+    -fx-background-color: #00796B;
+}
+
+/* 🚀 TableView (tableau des conférences) */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #004D40;
+    -fx-border-width: 2px;
+}
+
+/* 📝 TableRow (lignes du tableau) */
+.table-row-cell {
+    -fx-background-color: #E0F2F1;
+    -fx-border-color: #004D40;
+}
+
+/* 🟩 Ligne sélectionnée */
+.table-row-cell:filled:selected {
+    -fx-background-color: #80CBC4; /* Vert d'eau */
+    -fx-text-fill: black;
+}
+
+/* 📋 TableColumn (en-têtes de colonne) */
+.table-column {
+    -fx-background-color: #004D40;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* 🔻 ComboBox (Liste déroulante) */
+.combo-box {
+    -fx-border-color: #004D40;
+    -fx-background-color: white;
+    -fx-padding: 5px;
+}
+
+/* 🎨 ScrollPane (si besoin pour affichage) */
+.scroll-pane {
+    -fx-background: transparent;
+}
+
+/* 🟩 Alertes */
+.dialog-pane {
+    -fx-background-color: white;
+}
+
+.dialog-pane .label {
+    -fx-text-fill: black;
+}
+
